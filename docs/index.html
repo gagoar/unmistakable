@@ -42,17 +42,25 @@ pre{background:var(--panel);border:1px solid var(--line);border-radius:12px;padd
 .steps{counter-reset:s;list-style:none;padding:0;margin:0;display:grid;gap:14px}
 .steps li{counter-increment:s;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px 16px 62px;position:relative}
 .steps li:before{content:counter(s);position:absolute;left:18px;top:14px;width:30px;height:30px;border-radius:50%;background:var(--green);color:var(--bg);font-weight:700;text-align:center;line-height:30px}
+.bar{position:sticky;top:0;z-index:10;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.bar strong{font-size:17px}
+.bar nav{display:flex;gap:8px}
+.btn{display:inline-block;padding:8px 16px;border:1px solid var(--green);border-radius:999px;color:var(--text);background:var(--panel);font-weight:600;font-size:15px;text-decoration:none;white-space:nowrap}
+.btn.primary{background:var(--green);color:var(--bg)}
+.actions{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:8px}
+@media (max-width:760px){.bar{padding:10px 12px}.btn{padding:9px 14px}.actions .btn{flex:1 1 100%;text-align:center;padding:13px 16px;font-size:17px}}
 footer{padding:36px 0 60px;color:var(--mute);font-size:14px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px 22px}
 </style>
 </head>
 <body>
+<div class="bar"><strong>unmistakable</strong><nav><a class="btn" href="#install">Install</a><a class="btn primary" href="https://github.com/gagoar/unmistakable">GitHub</a></nav></div>
 <main>
 <header class="hero">
 <img src="assets/icon.png" alt="">
 <h1>unmistakable</h1>
 <p class="lead">Rewrite English so an AI agent cannot misread it. A skill that rewrites, and a linter that checks.</p>
 <p class="lead">Based on <a href="https://github.com/danyuchn/asd-ste100-skill">danyuchn/asd-ste100-skill</a> by Dustin Yuchen Teng (MIT). <a href="#credit">Credit</a></p>
-<p><a href="#install">Install it in Claude Code, claude.ai, Codex or Codex web</a></p>
+<div class="actions"><a class="btn primary" href="https://github.com/gagoar/unmistakable">View on GitHub</a><a class="btn" href="https://github.com/gagoar/gago-plugins">Marketplace: gago-plugins</a><a class="btn" href="#install">Install in Claude, Codex or Codex web</a></div>
 </header>
 
 <section id="install">
