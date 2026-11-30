@@ -35,6 +35,8 @@ ln -s "$PWD/unmistakable/plugins/unmistakable/skills/asd-ste100" ~/.agents/skill
 
 **Codex web.** A cloud task cannot install a skill, so the repository carries it. Commit `plugins/unmistakable` to the repository the task runs on, and link or copy `skills/asd-ste100` to `.agents/skills/asd-ste100` with `../../scripts/ste-lint.ts` still reachable.
 
+**ChatGPT.** Download `unmistakable-chatgpt.zip` from the [latest release](https://github.com/gagoar/unmistakable/releases). A workflow builds it from the tagged commit (`scripts/build-chatgpt-zip.sh`), and a pull request that changes a packaged file gets the zip as a build artifact. In ChatGPT open Skills, then Create, then Upload from your computer. On a workspace, an admin must turn on skills and skill uploads. The skill works as text. The linter needs Node 22.18 or later: where ChatGPT cannot run it, the skill says that it skipped the lint pass.
+
 Then ask in plain words: "rewrite this tool description so an agent cannot misread it", "disambiguate this error message", or "apply Simplified Technical English to this README". The skill is `asd-ste100`, so you can also call `/unmistakable:asd-ste100`.
 
 ## The linter

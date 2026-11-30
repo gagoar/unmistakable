@@ -14,6 +14,7 @@ const MAX_TEXT_BYTES = 262_144; // 256 KiB: the scanner reads a script or a docu
 const MIN_DESCRIPTION = 40;
 const MAX_DESCRIPTION = 1024; // the Agent Skills spec allows a description of 1 to 1024 characters
 const MAGIC_BYTES = 4;
+const SHA_LENGTH = 40; // a full git commit SHA
 const DOS_MAGIC = "MZ";
 const NEGATION_WINDOW = 60;
 const TEXT_NAMES: ReadonlySet<string> = new Set(["LICENSE", "LICENSE-UPSTREAM", ".gitignore"]); // text files with no extension
@@ -127,8 +128,31 @@ test("the footers of the docs show the plugin version", () => {
 test("README and the site show the install routes for Codex, Codex web and claude.ai", () => {
   const pages = [text("README.md"), text("docs", "index.html")];
   pages.forEach((body) => {
-    ["claude.ai", "Cowork", ".agents/skills", "Codex web"].forEach((word) => assert.ok(body.includes(word), `install section must mention ${word}`));
+    ["claude.ai", "Cowork", ".agents/skills", "Codex web", "ChatGPT"].forEach((word) => assert.ok(body.includes(word), `install section must mention ${word}`));
   });
+});
+
+// The portable manifest of OpenAI plugins (ChatGPT and Codex) must agree with the Claude one.
+test("the portable plugin manifest matches the Claude manifest", () => {
+  const portable: unknown = JSON.parse(plug("plugin.json"));
+  const record = portable as Record<string, unknown>; // a JSON object, read field by field below
+  assert.equal(record["name"], manifest().name);
+  assert.equal(record["version"], manifest().version, "plugin.json and .claude-plugin/plugin.json must show one version");
+  assert.ok(!existsSync(join(PLUGIN, "package.json")), "the plugin holds no package.json");
+});
+
+// The ChatGPT zip comes from a workflow, never from a laptop, and uses no token other than the built-in one.
+test("the workflow that builds the ChatGPT zip", () => {
+  const workflow = text(".github", "workflows", "chatgpt-zip.yml");
+  assert.ok(workflow.includes("scripts/build-chatgpt-zip.sh"), "the workflow runs the build script");
+  assert.ok(workflow.includes("plugins/unmistakable/**"), "a change to a packaged file triggers it");
+  assert.ok(workflow.includes("secrets.GITHUB_TOKEN"), "it uses the built-in token");
+  assert.ok(!workflow.toLowerCase().includes("secrets.pat") && !workflow.includes("personal"), "no personal access token");
+  const uses = workflow.split("\n").filter((line) => line.includes("uses:"));
+  assert.ok(uses.length > 0);
+  uses.forEach((line) => assert.ok(line.includes("@") && line.split("@")[1]?.trim().length !== undefined && (line.split("@")[1] ?? "").trim().split(" ")[0]?.length === SHA_LENGTH, `pin by full commit SHA: ${line.trim()}`));
+  assert.ok(existsSync(join(ROOT, "scripts", "build-chatgpt-zip.sh")));
+  assert.ok(!existsSync(join(PLUGIN, "scripts", "build-chatgpt-zip.sh")), "the build script stays out of the plugin directory");
 });
 
 test("the skill", () => {

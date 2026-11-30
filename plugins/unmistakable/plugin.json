@@ -1,0 +1,6 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "unmistakable",
+  "version": "0.2.5",
+  "description": "Rewrite English so an AI agent cannot misread it. Tool descriptions, error messages, PR descriptions and agent instructions, with a deterministic linter."
+}
