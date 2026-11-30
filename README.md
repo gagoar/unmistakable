@@ -24,6 +24,17 @@ The rewrite keeps every hedge. "May have failed" stays "may have failed": confid
 
 Or add this repository on its own: `/plugin marketplace add gagoar/unmistakable`.
 
+**claude.ai and Cowork.** Open Customize, then Plugins. Add the marketplace `gagoar/gago-plugins` and install `unmistakable`, or upload the plugin as a file. An admin can add it under Organization settings, Plugins & skills, Marketplaces, Sync from GitHub.
+
+**Codex (CLI, app, IDE).** Codex reads user skills from `~/.agents/skills`. Keep `skills/` and `scripts/` together, because the skill runs `../../scripts/ste-lint.ts` from its own folder:
+
+```
+git clone https://github.com/gagoar/unmistakable
+ln -s "$PWD/unmistakable/plugins/unmistakable/skills/asd-ste100" ~/.agents/skills/asd-ste100
+```
+
+**Codex web.** A cloud task cannot install a skill, so the repository carries it. Commit `plugins/unmistakable` to the repository the task runs on, and link or copy `skills/asd-ste100` to `.agents/skills/asd-ste100` with `../../scripts/ste-lint.ts` still reachable.
+
 Then ask in plain words: "rewrite this tool description so an agent cannot misread it", "disambiguate this error message", or "apply Simplified Technical English to this README". The skill is `asd-ste100`, so you can also call `/unmistakable:asd-ste100`.
 
 ## The linter

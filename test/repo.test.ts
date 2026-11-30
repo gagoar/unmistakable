@@ -123,6 +123,14 @@ test("the footers of the docs show the plugin version", () => {
   pages.forEach((page) => assert.ok(text("docs", page).includes(want), `${page}: the footer must show ${want}`));
 });
 
+// The install routes must stay visible on both pages. Codex finds user skills in ~/.agents/skills; Cowork is the claude.ai host.
+test("README and the site show the install routes for Codex, Codex web and claude.ai", () => {
+  const pages = [text("README.md"), text("docs", "index.html")];
+  pages.forEach((body) => {
+    ["claude.ai", "Cowork", ".agents/skills", "Codex web"].forEach((word) => assert.ok(body.includes(word), `install section must mention ${word}`));
+  });
+});
+
 test("the skill", () => {
   const skill = plug("skills", "asd-ste100", "SKILL.md");
   const frontmatter = FRONTMATTER.exec(skill)?.[1] ?? "";
