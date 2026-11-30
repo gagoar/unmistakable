@@ -1,0 +1,122 @@
+name: chatgpt-zip
+
+# Builds the zip for ChatGPT (Skills > Create > Upload from your computer) from a clean checkout.
+# A pull request that changes a packaged file gets the zip as a build artifact and a comment that names the commit.
+# A published release gets the zip as a release asset. No token other than the built-in GITHUB_TOKEN.
+on:
+  pull_request:
+    paths:
+      - plugins/unmistakable/**
+      - scripts/build-chatgpt-zip.sh
+      - .github/workflows/chatgpt-zip.yml
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      artifact-url: ${{ steps.upload.outputs.artifact-url }}
+      packaged: ${{ steps.changed.outputs.packaged }}
+    steps:
+      # The paths filter looks at the whole pull request, so a later push that touches no packaged file would still run
+      # this workflow. Compare the last push with the one before it, and skip the build when no packaged file changed.
+      # A new pull request, a force push that hides the old commit, or any error builds the zip.
+      - name: Did this push change a packaged file?
+        id: changed
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          ACTION: ${{ github.event.action }}
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.event.after }}
+        run: |
+          if [ "$GITHUB_EVENT_NAME" != "pull_request" ] || [ "$ACTION" != "synchronize" ]; then
+            echo "packaged=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if ! files="$(gh api "repos/$REPO/compare/$BEFORE...$AFTER" --paginate --jq '.files[].filename')"; then
+            echo "packaged=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if printf '%s\n' "$files" | grep -Eq '^(plugins/unmistakable/|scripts/build-chatgpt-zip\.sh$|\.github/workflows/chatgpt-zip\.yml$)'; then
+            echo "packaged=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "packaged=false" >> "$GITHUB_OUTPUT"
+            echo "No packaged file changed in this push: no new zip."
+          fi
+      - if: steps.changed.outputs.packaged == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - if: steps.changed.outputs.packaged == 'true'
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+      - name: Build the zip
+        if: steps.changed.outputs.packaged == 'true'
+        run: scripts/build-chatgpt-zip.sh "$RUNNER_TEMP/unmistakable-chatgpt.zip"
+      - name: Check the zip
+        if: steps.changed.outputs.packaged == 'true'
+        run: |
+          check="$(mktemp -d)"
+          unzip -q "$RUNNER_TEMP/unmistakable-chatgpt.zip" -d "$check"
+          test -f "$check/asd-ste100/SKILL.md"
+          # SKILL.md must name the linter inside the skill folder, and the linter must run from there.
+          grep -qF '<skill-dir>/scripts/ste-lint.ts' "$check/asd-ste100/SKILL.md"
+          echo "Start the pump." | node "$check/asd-ste100/scripts/ste-lint.ts"
+          # No file over 1 MiB and no native file: the directory scan holds a plugin for review otherwise.
+          test -z "$(find "$check" -type f -size +1048576c)"
+          test -z "$(find "$check" -type f -exec file {} + | grep -E 'ELF|Mach-O|PE32')"
+      - name: Upload the zip
+        if: steps.changed.outputs.packaged == 'true'
+        id: upload
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: unmistakable-chatgpt-${{ github.event.pull_request.head.sha || github.sha }}
+          path: ${{ runner.temp }}/unmistakable-chatgpt.zip
+          if-no-files-found: error
+
+  comment:
+    # A fork gets a read-only token, so it gets no comment. The artifact is still there.
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && needs.build.outputs.packaged == 'true'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write
+    steps:
+      - name: Comment on the pull request
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+          URL: ${{ needs.build.outputs.artifact-url }}
+        run: |
+          marker='<!-- chatgpt-zip -->'
+          body="$marker
+          **ChatGPT zip** for commit \`${SHA:0:7}\`: [download the artifact]($URL) (sign in to GitHub to download).
+          Unzip it once to check it, then upload the zip at Skills > Create > Upload from your computer. This comment is updated on every push that changes a packaged file."
+          id="$(gh api "repos/$REPO/issues/$PR/comments" --paginate --jq ".[] | select(.body | contains(\"$marker\")) | .id" | head -n 1)"
+          if [ -n "$id" ]; then
+            gh api -X PATCH "repos/$REPO/issues/comments/$id" -f body="$body" > /dev/null
+          else
+            gh api "repos/$REPO/issues/$PR/comments" -f body="$body" > /dev/null
+          fi
+
+  release:
+    if: github.event_name == 'release'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Build the zip again from the tag
+        run: scripts/build-chatgpt-zip.sh "$RUNNER_TEMP/unmistakable-chatgpt.zip"
+      - name: Attach the zip to the release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: gh release upload "$TAG" "$RUNNER_TEMP/unmistakable-chatgpt.zip" --clobber

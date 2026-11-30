@@ -60,17 +60,18 @@ footer{padding:36px 0 60px;color:var(--mute);font-size:14px;border-top:1px solid
 <h1>unmistakable</h1>
 <p class="lead">Rewrite English so an AI agent cannot misread it. A skill that rewrites, and a linter that checks.</p>
 <p class="lead">Based on <a href="https://github.com/danyuchn/asd-ste100-skill">danyuchn/asd-ste100-skill</a> by Dustin Yuchen Teng (MIT). <a href="#credit">Credit</a></p>
-<div class="actions"><a class="btn primary" href="https://github.com/gagoar/unmistakable">View on GitHub</a><a class="btn" href="https://github.com/gagoar/gago-plugins">Marketplace: gago-plugins</a><a class="btn" href="#install">Install in Claude, Codex or Codex web</a></div>
+<div class="actions"><a class="btn primary" href="https://github.com/gagoar/unmistakable">View on GitHub</a><a class="btn" href="https://github.com/gagoar/gago-plugins">Marketplace: gago-plugins</a><a class="btn" href="#install">Install in Claude, ChatGPT or Codex</a></div>
 </header>
 
 <section id="install">
 <h2>Install</h2>
-<p class="sub">Four ways. The skill runs the linter from <code>../../scripts/ste-lint.ts</code>, two folders above the skill, so keep the <code>skills/</code> and <code>scripts/</code> folders together. Node 22.18 or later runs the linter.</p>
+<p class="sub">Five ways to install. The skill runs the linter from <code>../../scripts/ste-lint.ts</code>, two folders above the skill, so keep the <code>skills/</code> and <code>scripts/</code> folders together. Node 22.18 or later runs the linter.</p>
 <div class="grid">
 <div class="card"><h3>Claude Code</h3><div class="cmd"><span>/plugin marketplace add</span> gagoar/gago-plugins<br><span>/plugin install</span> unmistakable@gago-plugins</div></div>
 <div class="card"><h3>claude.ai and Cowork</h3><p>Open <strong>Customize</strong>, then <strong>Plugins</strong>. Add the marketplace <code>gagoar/gago-plugins</code> and install <code>unmistakable</code>. An organization admin can add it in <strong>Organization settings</strong>, <strong>Plugins &amp; skills</strong>, <strong>Marketplaces</strong>, <strong>Sync from GitHub</strong>. You can also upload the plugin as a file. <a href="https://claude.com/docs/cowork/guide/plugins">Claude docs</a></p></div>
 <div class="card"><h3>Codex (CLI, app, IDE)</h3><div class="cmd"><span>git clone</span> https://github.com/gagoar/unmistakable<br><span>ln -s</span> "$PWD/unmistakable/plugins/unmistakable/skills/asd-ste100" ~/.agents/skills/asd-ste100</div><p>Codex reads user skills from <code>~/.agents/skills</code>. Ask in plain words, or name the skill <code>asd-ste100</code>. <a href="https://developers.openai.com/codex/skills">Codex docs</a></p></div>
 <div class="card"><h3>Codex web</h3><p>A cloud task cannot install a skill, so the repository carries it. Commit <code>plugins/unmistakable</code> to the repository the task runs on, and link or copy <code>skills/asd-ste100</code> to <code>.agents/skills/asd-ste100</code> with <code>../../scripts/ste-lint.ts</code> still reachable. Then ask in plain words. <a href="https://developers.openai.com/codex/skills">Codex docs</a></p></div>
+<div class="card"><h3>ChatGPT</h3><p>Download <code>unmistakable-chatgpt.zip</code> from the <a href="https://github.com/gagoar/unmistakable/releases">latest release</a>. A workflow builds it from the tagged commit. In ChatGPT open <strong>Skills</strong>, then <strong>Create</strong>, then <strong>Upload from your computer</strong>. On a workspace, an admin must turn on skills and skill uploads first. The linter needs Node 22.18 or later: where ChatGPT cannot run it, the skill rewrites without the lint pass and says so. <a href="https://help.openai.com/en/articles/20001066">OpenAI help</a></p></div>
 </div>
 </section>
 
