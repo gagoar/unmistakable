@@ -147,6 +147,7 @@ test("the workflow that builds the ChatGPT zip", () => {
   assert.ok(workflow.includes("scripts/build-chatgpt-zip.sh"), "the workflow runs the build script");
   assert.ok(workflow.includes("plugins/unmistakable/**"), "a change to a packaged file triggers it");
   assert.ok(workflow.includes("secrets.GITHUB_TOKEN"), "it uses the built-in token");
+  assert.ok(workflow.includes("/compare/") && workflow.includes("packaged=false"), "a push that changes no packaged file skips the build");
   assert.ok(!workflow.toLowerCase().includes("secrets.pat") && !workflow.includes("personal"), "no personal access token");
   const uses = workflow.split("\n").filter((line) => line.includes("uses:"));
   assert.ok(uses.length > 0);
